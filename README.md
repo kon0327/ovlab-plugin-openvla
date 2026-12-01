@@ -83,3 +83,6 @@ Build the distributable assets with
 The project manifest, default configs, examples, locks and recipes are included.
 OVLAB SDK usage and full acceptance workflow are documented in
 [OVLAB's developer guide](https://github.com/kon0327/ovlab/blob/feat/external-plugin-projects/docs/POLICY_PLUGINS.md).
+
+Run standalone packaging checks with `python -m pytest tests -q` (pytest, pip,
+setuptools and wheel required; model runtimes and weights are not needed).
