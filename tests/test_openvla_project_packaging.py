@@ -38,13 +38,13 @@ def test_model_wheel_owns_only_its_model_and_complete_project_assets(tmp_path, n
             assert f'ovlab_openvla_{other}/__init__.py' not in members
         assert not any(path.startswith(('ovlab_core/', 'ovlab_benchctl/')) for path in members)
         prefix = f'.data/data/share/ovlab/plugins/{name}/'
-        for asset in ('plugin.json', 'pyproject.toml', 'setup.py', 'configs/registry/default.yaml',
+        for asset in ('extension.json', 'pyproject.toml', 'setup.py', 'configs/registry/default.yaml',
                       'examples/policy.yaml', 'scripts/install-plugin.sh'):
             assert any(prefix + asset in path for path in members), asset
         metadata_name, = (path for path in members if path.endswith('.dist-info/METADATA'))
         metadata = Parser().parsestr(archive.read(metadata_name).decode())
     assert metadata['Name'] == f'ovlab-{name}-plugin'
-    assert metadata['Version'] == json.loads((original / 'plugin.json').read_text())['version']
+    assert metadata['Version'] == json.loads((original / 'extension.json').read_text())['version']
     assert metadata.get_all('Requires-Dist') == ['ovlab-openvla-support==0.2.0']
 
     installed = tmp_path / 'installed'
@@ -61,12 +61,12 @@ def test_model_wheel_owns_only_its_model_and_complete_project_assets(tmp_path, n
 
 
 def test_shared_support_is_a_library_and_builds_declare_it_explicitly():
-    assert not (SUPPORT / 'plugin.json').exists()
+    assert not (SUPPORT / 'extension.json').exists()
     assert {path.name for path in (SUPPORT / 'src').iterdir() if path.is_dir() and not path.name.endswith('.egg-info')} == {
         'ovlab_openvla_common', 'ovlab_openvla_training'}
     for name in PROJECTS:
         project = ROOT / 'plugins' / name
-        manifest = json.loads((project / 'plugin.json').read_text())
+        manifest = json.loads((project / 'extension.json').read_text())
         assert (project / manifest['sources']['openvla-support']['path']).resolve() == SUPPORT.resolve()
         for descriptor in manifest['providers'].values():
             assert 'openvla-support' in descriptor['sources']
@@ -196,9 +196,9 @@ def test_remote_model_project_acquires_its_declared_shared_library_without_devel
     support_revision = commit(support)
     model = tmp_path / 'model-git'
     shutil.copytree(ROOT / 'plugins/openvla-quic',model,ignore=ignore)
-    manifest = json.loads((model/'plugin.json').read_text())
+    manifest = json.loads((model/'extension.json').read_text())
     manifest['sources']['openvla-support']={'kind':'git','url':support.as_uri(),'commit':support_revision}
-    (model/'plugin.json').write_text(json.dumps(manifest))
+    (model/'extension.json').write_text(json.dumps(manifest))
     model_revision = commit(model)
     workspace = tmp_path/'workspace'
     (workspace/'plugins').mkdir(parents=True)

@@ -15,3 +15,6 @@ where = ["src"]
 
 [project.entry-points."ovlab.plugin_projects"]
 "openvla" = "ovlab_openvla_project:project_root"
+
+[project.urls]
+Repository = "https://github.com/kon0327/ovlab-plugin-openvla"
